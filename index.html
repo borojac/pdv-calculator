@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDV kalkulator: izlazni i ulazni PDV, obaveza za uplatu i statistika po mjesecima</title>
+<meta name="description" content="Upišite prihode i rashode sa PDV-om i odmah vidite izlazni i ulazni PDV, koliko PDV-a plaćate, zaradu i maržu. Svaki mjesec se pamti, uz pregled cijele godine. Stopa 17 % (BiH), može se promijeniti.">
+<meta name="keywords" content="PDV kalkulator, obračun PDV-a, izlazni PDV, ulazni PDV, PDV prijava, PDV BiH, 17%, osnovica, preračunata stopa">
+<link rel="canonical" href="https://borojac.github.io/pdv-calculator/">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e17" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="PDV kalkulator">
+<meta property="og:description" content="Prihodi i rashodi sa PDV-om, a odmah vidite koliko PDV-a plaćate, zaradu i pregled po mjesecima.">
+<meta property="og:url" content="https://borojac.github.io/pdv-calculator/">
+<meta property="og:image" content="https://borojac.github.io/pdv-calculator/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PDV kalkulator","url":"https://borojac.github.io/pdv-calculator/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"sr-Latn","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BAM"}}</script>
+<script>try{var t=localStorage.getItem('pdv-kalkulator-tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/schibsted-grotesk-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- paleta ---------- */
+:root{color-scheme:light dark;
+--bg:#f5f6fb;--surface:#fff;--surface2:#f1f3f9;--ink:#0f172a;--mute:#5b6478;--line:#e3e7f0;--line2:#cdd3e1;
+--pri:#4f46e5;--pri-ink:#fff;--pri-soft:#eef0ff;--int:#f59e0b;--ok:#059669;--err:#dc2626;--glow:rgba(79,70,229,.18);
+--shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -10px rgba(15,23,42,.12);
+--h1:#4f46e5;--h2:#7c3aed;--r:22px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+--bg:#0b0e17;--surface:#131826;--surface2:#1a2031;--ink:#e8ebf4;--mute:#9aa3b8;--line:#252c3f;--line2:#3a4460;
+--pri:#818cf8;--pri-ink:#0b0e17;--pri-soft:#1f2342;--int:#fbbf24;--ok:#34d399;--err:#f87171;--glow:rgba(129,140,248,.22);
+--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -10px rgba(0,0,0,.5)}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#0b0e17;--surface:#131826;--surface2:#1a2031;--ink:#e8ebf4;--mute:#9aa3b8;--line:#252c3f;--line2:#3a4460;
+--pri:#818cf8;--pri-ink:#0b0e17;--pri-soft:#1f2342;--int:#fbbf24;--ok:#34d399;--err:#f87171;--glow:rgba(129,140,248,.22);
+--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -10px rgba(0,0,0,.5)}
+:root[data-theme=light]{color-scheme:light}
+
+/* ---------- osnova ---------- */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
+p{margin:0}
+a{color:var(--pri);text-underline-offset:.15em}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);font-size:15px;font-weight:600;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--pri);background:var(--pri-soft)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn svg{width:18px;height:18px;flex:none}
+.ghost{border-color:transparent;background:none;color:var(--mute)}
+.ghost:hover:not(:disabled){color:var(--ink)}
+.danger:hover:not(:disabled){border-color:var(--err);background:none;color:var(--err)}
+
+/* ---------- zaglavlje ---------- */
+.top{padding:18px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px;border-radius:10px}
+.tools{display:flex;gap:8px;align-items:center}
+select{min-height:44px;padding:0 36px 0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;-webkit-appearance:none;appearance:none;font-size:15px;font-weight:600}
+@media(max-width:520px){#theme-t{display:none}#theme{padding:0 13px}}
+.hero{padding:18px 0 28px}
+.hero h1{font-size:clamp(32px,5vw,54px);font-weight:800}
+.hero h1 span{background:linear-gradient(90deg,var(--h1),var(--h2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin-top:12px;color:var(--mute);font-size:clamp(16px,1.6vw,18px);max-width:60ch}
+
+/* ---------- unos ---------- */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+@media(max-width:920px){.calc{grid-template-columns:minmax(0,1fr)}}
+.ins{padding:clamp(18px,2.6vw,30px);display:grid;gap:22px}
+.step{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sh .step{margin:0}
+.per{display:flex;align-items:center;gap:8px}
+.per select{flex:1}
+.per #p-y{flex:0 0 auto;width:112px}
+.ar{width:44px;padding:0;flex:none}
+.per-x{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line2);margin-right:6px;vertical-align:1px}
+.dot.on{background:var(--ok)}
+.flds{display:grid;gap:14px}
+.fld{padding:16px 18px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.fld:focus-within{border-color:var(--pri);box-shadow:0 0 0 4px var(--glow)}
+.fld.bad{border-color:var(--err)}
+.fh{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:4px}
+.fh label{font-weight:600;font-size:15px;color:var(--mute)}
+.fh small{font-size:13px;color:var(--mute)}
+.ib{position:relative;display:flex;align-items:baseline;gap:8px}
+.ib input{flex:1;width:100%;border:0;background:none;padding:2px 0;font-size:clamp(28px,3.4vw,36px);font-weight:700;letter-spacing:-.02em;outline:none}
+.ib input::placeholder{color:var(--line2)}
+.ib .u{font-weight:600;color:var(--mute);font-size:17px;white-space:nowrap}
+.fld.sm .ib input{font-size:24px}
+.hint{display:block;margin-top:4px;min-height:22px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.hint b{color:var(--ink);font-weight:600}
+.fld.bad .hint{color:var(--err);font-weight:600}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface2);border:1px solid var(--line)}
+.seg button{min-height:30px;padding:0 12px;border:0;border-radius:8px;background:none;font-size:13px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.more{border:1px dashed var(--line2);border-radius:16px}
+.more>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 18px;cursor:pointer;list-style:none;font-weight:600;color:var(--pri)}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.more[open]>summary::after{transform:rotate(-135deg)}
+.more>summary small{color:var(--mute);font-weight:500;font-size:13px}
+.more .flds{padding:0 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:99px;background:var(--surface2);font-size:13px;font-weight:600}
+.chips button:hover{border-color:var(--pri)}
+.chips button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+
+/* ---------- rezultat ---------- */
+.res{position:sticky;top:16px;border-radius:var(--r);overflow:hidden;color:#fff;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.18),transparent 60%),linear-gradient(145deg,var(--h1),var(--h2));box-shadow:0 20px 50px -20px rgba(79,70,229,.55)}
+@media(max-width:920px){.res{position:static}}
+.res-in{padding:clamp(20px,2.8vw,30px);display:grid;gap:20px}
+.res :focus-visible{outline-color:#fff}
+.rl{font-size:15px;font-weight:600;opacity:.9}
+.big{margin-top:4px;font-size:clamp(40px,6vw,58px);font-weight:800;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.note{margin-top:8px;font-size:15px;opacity:.92;min-height:1.5em}
+.mix{display:flex;align-items:center;gap:18px;padding:16px;border-radius:16px;background:rgba(255,255,255,.12)}
+.donut{flex:none;width:92px;height:92px;border-radius:50%;--a:0%;background:conic-gradient(#fff 0 var(--a),#fbbf24 var(--a) 100%);-webkit-mask:radial-gradient(farthest-side,transparent 60%,#000 61%);mask:radial-gradient(farthest-side,transparent 60%,#000 61%)}
+.donut.none{background:rgba(255,255,255,.25)}
+.lg{display:grid;gap:8px;font-size:14px}
+.lg div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.lg i{width:10px;height:10px;border-radius:3px;flex:none;align-self:center}
+.lg .w{background:#fff}.lg .y{background:#fbbf24}.lg .o{background:transparent;border:2px solid #fff}
+.lg b{font-size:16px}
+.lg span{opacity:.85}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+dl div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1)}
+dt{font-size:13px;opacity:.85}
+dd{margin:2px 0 0;font-size:clamp(17px,1.9vw,20px);font-weight:700;overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 6px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600;text-align:center;line-height:1.2;transition:background .15s}
+.acts button:hover:not(:disabled){background:rgba(255,255,255,.24)}
+.acts button:first-child{background:#fff;color:#4338ca}
+.acts svg{width:20px;height:20px}
+
+/* ---------- kartice ispod ---------- */
+.below{margin-top:24px}
+.tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:0;border-radius:12px;background:none;font-size:15px;font-weight:600;color:var(--mute)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--pri-soft);color:var(--pri)}
+.panel{padding:clamp(18px,2.6vw,28px)}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.ph h2{font-size:clamp(20px,2.4vw,26px);font-weight:700}
+.ph p{color:var(--mute);font-size:14px;margin-top:4px}
+.ph .b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-bottom:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--pri)}
+.key span+span::before{background:var(--int)}
+.key b{margin-left:auto;font-weight:600}
+.mo{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.mo li{display:grid;grid-template-columns:5.2em minmax(0,1fr) 8.5em;gap:12px;align-items:center;font-size:14px;padding:6px 8px;margin:0 -8px;border-radius:10px;cursor:pointer}
+.mo li:hover{background:var(--surface2)}
+.mo li.cur{background:var(--pri-soft)}
+.mo li.nd{cursor:default;opacity:.55}
+.mo li.nd:hover{background:none}
+.mo li>span:first-child{color:var(--mute);font-weight:600}
+.mo .t{display:grid;gap:3px}
+.mo .t i{display:block;height:7px;border-radius:99px;min-width:0;transition:width .3s}
+.mo .t i:first-child{background:var(--pri)}
+.mo .t i:last-child{background:var(--int)}
+.mo b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.mo b.neg{color:var(--ok)}
+@media(max-width:520px){.mo li{grid-template-columns:3.6em minmax(0,1fr) 7.2em;font-size:13px;gap:8px}}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;margin-top:20px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface2)}
+th{font-size:13px;font-weight:600;color:var(--mute);background:var(--surface2)}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:700;border-bottom:0;background:var(--surface2)}
+td.neg{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.st{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.st.hi{border-color:var(--pri);box-shadow:0 0 0 3px var(--glow)}
+.st span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.st b{display:block;margin-top:2px;font-size:clamp(20px,2.2vw,24px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.st small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+.up{color:var(--ok)}.dn{color:var(--err)}
+.empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:32px 20px;border:1.5px dashed var(--line2);border-radius:16px;color:var(--mute)}
+.empty svg{width:36px;height:36px;color:var(--pri)}
+.how{display:grid;gap:14px;max-width:72ch;color:var(--mute)}
+.how h3{font-size:16px;color:var(--ink);margin-top:6px}
+.how code{font:600 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--surface2);padding:2px 6px;border-radius:6px}
+.data{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+
+footer{padding:36px 0 calc(88px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--mute)}
+@media(min-width:921px){footer{padding-bottom:48px}}
+footer .wrap{display:grid;gap:10px}
+footer p{max-width:80ch}
+
+/* ---------- poruka i traka na telefonu ---------- */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:30;max-width:calc(100% - 32px);padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border:0;border-radius:16px;color:#fff;background:linear-gradient(145deg,var(--h1),var(--h2));box-shadow:0 12px 30px -8px rgba(79,70,229,.6);text-align:left;transition:opacity .2s,transform .2s}
+.mbar span{font-size:13px;opacity:.9}
+.mbar strong{font-size:20px;white-space:nowrap}
+.mbar.off{opacity:0;transform:translateY(20px);pointer-events:none}
+@media(min-width:921px){.mbar{display:none}}
+noscript p{margin:16px 0;padding:16px;border:1px solid var(--err);border-radius:14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+@media print{
+  body{background:#fff;color:#000;font-size:12px}
+  .tools,.ar,.foot,.acts,.ph .b,.tabs,.mbar,.toast,.data,.more>summary::after,noscript,.seg button:not([aria-pressed=true]),.chips{display:none!important}
+  .card,.res{box-shadow:none}
+  .res{position:static}
+  .res,.donut,.mo .t i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  [role=tabpanel]{display:block!important}
+  #p-how{display:none!important}
+  .calc{grid-template-columns:1fr 1fr}
+  .mo li,.st{break-inside:avoid}
+  table{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="favicon.svg" alt="" width="34" height="34">PDV kalkulator</a>
+    <div class="tools">
+      <label class="sr" for="cur">Valuta</label>
+      <select id="cur" title="Valuta">
+        <option value="KM">BAM (KM)</option>
+        <option value="€">EUR (€)</option>
+        <option value="RSD">RSD</option>
+      </select>
+      <button type="button" class="btn" id="theme" aria-label="Tema: automatska. Promijeni temu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span id="theme-t">Auto</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Koliko <span>PDV-a plaćate</span> ovaj mjesec?</h1>
+      <p>Upišite prihode i rashode sa PDV-om i odmah vidite izlazni i ulazni PDV, koliko trebate uplatiti, zaradu i maržu. Svaki mjesec se pamti, pa dobijate i pregled cijele godine.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <noscript><p>Kalkulator radi samo uz uključen JavaScript u pregledniku.</p></noscript>
+    <div class="calc">
+      <form class="card ins" id="form" autocomplete="off" novalidate>
+        <div>
+          <p class="step" id="per-l">1. Poreski period (mjesec)</p>
+          <div class="per" role="group" aria-labelledby="per-l">
+            <button type="button" class="btn ar" id="prev" aria-label="Prethodni mjesec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <label class="sr" for="p-m">Mjesec</label><select id="p-m"></select>
+            <label class="sr" for="p-y">Godina</label><select id="p-y"></select>
+            <button type="button" class="btn ar" id="next" aria-label="Sljedeći mjesec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <p class="per-x" id="per-x"></p>
+        </div>
+
+        <div>
+          <div class="sh"><p class="step">2. Iznosi za mjesec</p>
+            <span class="seg" role="group" aria-label="Kako unosite iznose"><button type="button" id="m-g" data-m="g" title="Iznosi koje upisujete uključuju PDV">sa PDV-om</button><button type="button" id="m-n" data-m="n" title="Iznosi koje upisujete su osnovica, bez PDV-a">bez PDV-a</button></span></div>
+          <div class="flds">
+            <div class="fld" id="w-i">
+              <div class="fh"><label for="f-i" id="l-i">Prihodi sa PDV-om</label><small>izdate fakture i maloprodaja</small></div>
+              <div class="ib"><input id="f-i" inputmode="decimal" spellcheck="false" placeholder="0,00" aria-describedby="h-i"><span class="u cu" aria-hidden="true">KM</span></div>
+              <span class="hint" id="h-i"></span>
+            </div>
+            <div class="fld" id="w-e">
+              <div class="fh"><label for="f-e" id="l-e">Rashodi sa PDV-om</label><small>ulazne fakture s pravom na odbitak</small></div>
+              <div class="ib"><input id="f-e" inputmode="decimal" spellcheck="false" placeholder="0,00" aria-describedby="h-e"><span class="u cu" aria-hidden="true">KM</span></div>
+              <span class="hint" id="h-e"></span>
+            </div>
+            <details class="more" id="more">
+              <summary>Više opcija <small id="more-s">izvoz, troškovi bez PDV-a, stopa</small></summary>
+              <div class="flds">
+                <div class="fld sm" id="w-x">
+                  <div class="fh"><label for="f-x">Prihodi bez PDV-a</label><small>izvoz, oslobođeni promet</small></div>
+                  <div class="ib"><input id="f-x" inputmode="decimal" spellcheck="false" placeholder="0,00" aria-describedby="h-x"><span class="u cu" aria-hidden="true">KM</span></div>
+                  <span class="hint" id="h-x">Ulazi u zaradu, ne u izlazni PDV.</span>
+                </div>
+                <div class="fld sm" id="w-c">
+                  <div class="fh"><label for="f-c">Troškovi bez PDV-a</label><small>plate, doprinosi, bankarske naknade</small></div>
+                  <div class="ib"><input id="f-c" inputmode="decimal" spellcheck="false" placeholder="0,00" aria-describedby="h-c"><span class="u cu" aria-hidden="true">KM</span></div>
+                  <span class="hint" id="h-c">I troškovi čiji se PDV ne može odbiti. Ulaze u zaradu, ne u ulazni PDV.</span>
+                </div>
+                <div class="fld sm" id="w-r">
+                  <div class="fh"><label for="f-r">Stopa PDV-a</label><span class="chips" id="chips-r" role="group" aria-label="Brzi izbor stope"></span></div>
+                  <div class="ib"><input id="f-r" inputmode="decimal" spellcheck="false" placeholder="17" aria-describedby="h-r"><span class="u" aria-hidden="true">%</span></div>
+                  <span class="hint" id="h-r"></span>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="foot"><span id="saved">Podaci se pamte za izabrani mjesec, samo u ovom pregledniku.</span><button type="button" class="btn ghost danger" id="clear">Obriši mjesec</button></div>
+      </form>
+
+      <section class="res" id="result" aria-labelledby="r-label">
+        <div class="res-in">
+          <div>
+            <h2 class="rl" id="r-label">PDV za uplatu</h2>
+            <p class="big" id="r-big">—</p>
+            <p class="note" id="r-note"></p>
+            <p class="sr" id="live" aria-live="polite" aria-atomic="true"></p>
+          </div>
+          <div class="mix">
+            <div class="donut none" id="donut" role="img" aria-label="Odnos ulaznog PDV-a i PDV-a za uplatu"></div>
+            <div class="lg">
+              <div><i class="o"></i><span>Izlazni PDV (prihodi)</span><b id="lg-o">—</b></div>
+              <div><i class="y"></i><span>Ulazni PDV (rashodi)</span><b id="lg-u">—</b></div>
+              <div><i class="w"></i><span id="lg-pl">Za uplatu</span><b id="lg-p">—</b></div>
+            </div>
+          </div>
+          <dl>
+            <div><dt>Prihodi bez PDV-a</dt><dd id="s-in">—</dd></div>
+            <div><dt>Rashodi bez PDV-a</dt><dd id="s-ex">—</dd></div>
+            <div><dt>Zarada prije poreza</dt><dd id="s-pr">—</dd></div>
+            <div><dt>Marža</dt><dd id="s-mg">—</dd></div>
+            <div><dt id="s-k-t">PDV na 100 KM prihoda</dt><dd id="s-k">—</dd></div>
+            <div><dt id="s-l-t">Ostaje od 100 KM naplate</dt><dd id="s-l">—</dd></div>
+          </dl>
+          <div class="acts">
+            <button type="button" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Kopiraj obračun</button>
+            <button type="button" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Izvoz za Excel</button>
+            <button type="button" id="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>Štampaj</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card below" aria-label="Pregled po mjesecima i godini">
+      <div class="tabs" role="tablist" aria-label="Pregled">
+        <button type="button" role="tab" id="t-mo" aria-controls="p-mo" aria-selected="true">Po mjesecima</button>
+        <button type="button" role="tab" id="t-yr" aria-controls="p-yr" aria-selected="false" tabindex="-1">Godina ukupno</button>
+        <button type="button" role="tab" id="t-how" aria-controls="p-how" aria-selected="false" tabindex="-1">Kako se računa</button>
+      </div>
+      <div class="panel" role="tabpanel" id="p-mo" aria-labelledby="t-mo">
+        <div class="ph"><div><h2 id="mo-h">PDV po mjesecima</h2><p>Dodirnite mjesec da ga otvorite i izmijenite</p></div>
+          <div class="b"><label class="sr" for="y-sel">Godina pregleda</label><select class="ysel" id="y-sel"></select></div></div>
+        <div class="key" aria-hidden="true"><span>Izlazni PDV</span><span>Ulazni PDV</span><b>Za uplatu</b></div>
+        <ol class="mo" id="months"></ol>
+        <div class="scroll" id="tbl-w"><table id="tbl"></table></div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-yr" aria-labelledby="t-yr" hidden>
+        <div class="ph"><div><h2 id="yr-h">Ukupno za godinu</h2><p id="yr-p">Zbir svih mjeseci s podacima</p></div>
+          <div class="b"><label class="sr" for="y-sel2">Godina pregleda</label><select class="ysel" id="y-sel2"></select></div></div>
+        <div id="yr"></div>
+        <div class="data">
+          <button type="button" class="btn" id="bk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Sačuvaj kopiju podataka</button>
+          <button type="button" class="btn" id="rs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9m0 0-4 4m4-4 4 4"/><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg>Učitaj kopiju</button>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+          <button type="button" class="btn ghost danger" id="wipe">Obriši sve podatke</button>
+        </div>
+      </div>
+      <div class="panel" role="tabpanel" id="p-how" aria-labelledby="t-how" hidden>
+        <div class="how">
+          <h2>Kako se računa</h2>
+          <p>Iz iznosa sa PDV-om kalkulator izdvaja osnovicu i PDV. Uz stopu od <span class="rt">17</span> %:</p>
+          <p><code>osnovica = iznos sa PDV-om ÷ <span class="rt1">1,17</span></code><br><code>PDV = iznos sa PDV-om × <span class="rt">17</span>/<span class="rt2">117</span></code> (preračunata stopa <span id="pre">14,5299</span> %)</p>
+          <h3>Izlazni i ulazni PDV</h3>
+          <p><b>Izlazni PDV</b> je PDV sadržan u vašim prihodima (fakturama koje izdajete). <b>Ulazni PDV</b> je PDV iz ulaznih faktura drugih PDV obveznika, koji odbijate. Za uplatu je razlika: <code>izlazni PDV − ulazni PDV</code>. Kad je ulazni veći, nastaje višak (porezni kredit) koji se prenosi u naredni period ili se traži povrat.</p>
+          <h3>Zarada i marža</h3>
+          <p><code>zarada = (prihodi bez PDV-a + oslobođeni prihodi) − (rashodi bez PDV-a + troškovi bez PDV-a)</code>. PDV nije ni prihod ni trošak firme, zato se ne računa u zaradu. Marža je zarada podijeljena s prihodima bez PDV-a. Zarada je prije poreza na dobit.</p>
+          <h3>Rokovi</h3>
+          <p>U BiH je poreski period kalendarski mjesec, a PDV prijava se podnosi i obaveza plaća do 10. dana narednog mjeseca. Opšta stopa je 17 %, a stopu možete promijeniti u dijelu Više opcija.</p>
+          <p>Ulazni PDV smijete odbiti samo s faktura PDV obveznika koje glase na vašu firmu i odnose se na vašu oporezivu djelatnost. Rezultati su informativni i ne zamjenjuju knjigovođu.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Podaci koje upišete ostaju samo u vašem pregledniku (localStorage) i nikamo se ne šalju. Ako obrišete podatke preglednika ili pređete na drugi uređaj, iskoristite „Sačuvaj kopiju podataka“ u kartici Godina ukupno.</p>
+    <p>Rezultati su informativni. <a href="https://github.com/borojac/pdv-calculator">Izvorni kod</a></p>
+  </div>
+</footer>
+
+<button type="button" class="mbar off" id="mbar" aria-label="Prikaži obračun"><span id="mb-l">PDV za uplatu</span><strong id="mb-v">—</strong></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const F=['i','e','x','c'];                     // prihodi s PDV, rashodi s PDV, prihodi bez PDV, troškovi bez PDV
+const TAXED={i:1,e:1};
+const MN=['januar','februar','mart','april','maj','jun','jul','avgust','septembar','oktobar','novembar','decembar'];
+const MG=['januara','februara','marta','aprila','maja','juna','jula','avgusta','septembra','oktobra','novembra','decembra'];
+const MS=['jan','feb','mar','apr','maj','jun','jul','avg','sep','okt','nov','dec'];
+const CURS={'KM':'BAM','€':'EUR','RSD':'RSD'};
+const KEY='pdv-kalkulator-v1',TKEY='pdv-kalkulator-tema';
+const nf=(a,b)=>new Intl.NumberFormat('de-DE',{minimumFractionDigits:a,maximumFractionDigits:b});
+const F2=nf(2,2),F02=nf(0,2),F04=nf(0,4),F1=nf(1,1);
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const num=x=>typeof x==='number'&&Number.isFinite(x);
+const pad=n=>String(n).padStart(2,'0');
+const ym=(y,m)=>y+'-'+pad(m+1);
+const now=new Date(),TY=now.getFullYear(),TM=now.getMonth();
+
+let st={cur:'KM',mode:'g',rate:17,sel:ym(TY,TM),m:{},view:TY};
+
+/* ---------- stanje ---------- */
+const okKey=k=>/^\d{4}-(0[1-9]|1[0-2])$/.test(k)&&+k.slice(0,4)>=1990&&+k.slice(0,4)<=2100;
+function cleanMonth(o,def){
+  if(!o||typeof o!=='object')return null;
+  const r={};
+  for(const f of F){if(num(o[f])&&o[f]>=0&&o[f]<1e13)r[f]=r2(o[f])}
+  r.r=num(o.r)&&o.r>=0&&o.r<=100?o.r:def;
+  return F.some(f=>r[f]!==undefined)?r:null;
+}
+function cleanState(s){
+  const out={cur:'KM',mode:'g',rate:17,sel:ym(TY,TM),m:{},view:TY};
+  if(!s||typeof s!=='object')return out;
+  if(CURS[s.cur])out.cur=s.cur;
+  if(s.mode==='n')out.mode='n';
+  if(num(s.rate)&&s.rate>=0&&s.rate<=100)out.rate=s.rate;
+  if(typeof s.sel==='string'&&okKey(s.sel))out.sel=s.sel;
+  if(s.m&&typeof s.m==='object')for(const k of Object.keys(s.m)){if(!okKey(k))continue;const c=cleanMonth(s.m[k],out.rate);if(c)out.m[k]=c}
+  if(num(s.view)&&s.view>=1990&&s.view<=2100)out.view=s.view;
+  return out;
+}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)st=cleanState(JSON.parse(raw))}catch(e){}}
+let storeOk=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));storeOk=true}catch(e){storeOk=false}}
+
+/* ---------- formatiranje i unos ---------- */
+const money=x=>F2.format(r2(x)+0)+' '+st.cur;
+const smoney=x=>(x<0?'−':'')+money(Math.abs(x));
+const pct=x=>F1.format(x)+' %';
+const mLabel=k=>MN[+k.slice(5)-1]+' '+k.slice(0,4);
+function parse(s){
+  s=String(s||'').trim().toLowerCase().replace(/[\s'  ]/g,'');
+  if(!s)return null;
+  let mul=1;
+  if(/\d(k|hilj\.?)$/.test(s)){mul=1000;s=s.replace(/(k|hilj\.?)$/,'')}
+  else if(/\d(m|mil\.?)$/.test(s)){mul=1e6;s=s.replace(/(m|mil\.?)$/,'')}
+  s=s.replace(/(km|kм|bam|eur|€|rsd|din\.?|%)$/,'');
+  if(/[^0-9.,]/.test(s))return NaN;
+  const c=s.includes(','),d=s.includes('.');
+  if(c&&d){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}
+  else if(c){s=(s.match(/,/g).length>1)?s.replace(/,/g,''):s.replace(',','.')}
+  else if(d){if(s.match(/\./g).length>1)s=s.replace(/\./g,'');else if(/^\d{1,3}\.\d{3}$/.test(s))s=s.replace('.','')}
+  if(!/^\d*\.?\d*$/.test(s)||s==='.'||s==='')return NaN;
+  const x=Number(s)*mul;
+  return Number.isFinite(x)?x:NaN;
+}
+
+/* ---------- obračun ---------- */
+const split=(g,r)=>{const t=r2(g*r/(100+r));return{g,b:r2(g-t),t}};   // bruto -> osnovica + PDV
+function calc(o){
+  if(!o)return null;
+  const r=num(o.r)?o.r:st.rate;
+  const I=split(o.i||0,r),E=split(o.e||0,r),x=o.x||0,c=o.c||0;
+  const pay=r2(I.t-E.t),inN=r2(I.b+x),exN=r2(E.b+c),pr=r2(inN-exN);
+  const coll=r2(I.g+x);
+  return{r,I,E,x,c,pay,inN,exN,pr,coll,mg:inN>0?pr/inN*100:null,k:inN>0?pay/inN*100:null,left:coll>0?pr/coll*100:null};
+}
+const cur=()=>st.m[st.sel]||null;
+const selY=()=>+st.sel.slice(0,4),selM=()=>+st.sel.slice(5)-1;
+const deadline=k=>{let y=+k.slice(0,4),m=+k.slice(5);if(m===12){m=0;y++}return'10. '+MG[m]+' '+y+'.'};
+
+/* ---------- izbor perioda ---------- */
+function years(){
+  const s=new Set([TY-1,TY,TY+1,selY(),st.view]);
+  for(const k of Object.keys(st.m))s.add(+k.slice(0,4));
+  const a=[...s].sort((a,b)=>a-b),lo=Math.min(a[0],TY-5),hi=a[a.length-1],out=[];
+  for(let y=hi;y>=lo;y--)out.push(y);
+  return out;
+}
+function fillPeriod(){
+  $('p-m').innerHTML=MN.map((n,i)=>`<option value="${i}">${n[0].toUpperCase()+n.slice(1)}</option>`).join('');
+  const ys=years().map(y=>`<option value="${y}">${y}</option>`).join('');
+  $('p-y').innerHTML=ys;
+  const withData=new Set(Object.keys(st.m).map(k=>+k.slice(0,4)));
+  const yo=years().filter(y=>withData.has(y)||y===TY||y===st.view).map(y=>`<option value="${y}">${y}.</option>`).join('');
+  document.querySelectorAll('.ysel').forEach(s=>s.innerHTML=yo);
+}
+function setSel(k){
+  if(!okKey(k))return;
+  const ny=+k.slice(0,4);
+  st.sel=k;
+  const refill=st.view!==ny||![...$('p-y').options].some(o=>+o.value===ny);
+  st.view=ny;if(refill)fillPeriod();
+  save();loadFields();render();
+}
+function shift(d){let y=selY(),m=selM()+d;if(m<0){m=11;y--}if(m>11){m=0;y++}setSel(ym(y,m))}
+
+/* ---------- polja ---------- */
+const shown=(f,o)=>{                         // vrijednost za prikaz u polju
+  if(!o||o[f]===undefined)return'';
+  let v=o[f];
+  if(TAXED[f]&&st.mode==='n')v=v/(1+o.r/100);
+  return F02.format(r2(v));
+};
+function loadFields(){
+  const o=cur();
+  for(const f of F){const el=$('f-'+f);el.value=shown(f,o);$('w-'+f).classList.remove('bad');el.removeAttribute('aria-invalid')}
+  $('f-r').value=F04.format(o?o.r:st.rate);
+  $('w-r').classList.remove('bad');
+  if(o&&(o.x||o.c||o.r!==17))$('more').open=true;
+}
+function readField(f){
+  const el=$('f-'+f),w=$('w-'+f),x=parse(el.value);
+  if(x===null){w.classList.remove('bad');el.removeAttribute('aria-invalid');return{v:undefined}}
+  if(Number.isNaN(x)||x<0||x>=1e12){w.classList.add('bad');el.setAttribute('aria-invalid','true');return{err:Number.isNaN(x)?'Neispravan broj, npr. 12.345,67':x<0?'Iznos ne može biti negativan':'Iznos je prevelik'}}
+  w.classList.remove('bad');el.removeAttribute('aria-invalid');
+  return{v:x};
+}
+const errs={};
+function onInput(){
+  const rr=parse($('f-r').value);
+  let rate;
+  if(rr===null)rate=cur()?cur().r:st.rate;
+  else if(Number.isNaN(rr)||rr<0||rr>100){errs.r='Stopa između 0 i 100 %';$('w-r').classList.add('bad');rate=cur()?cur().r:st.rate}
+  else{delete errs.r;$('w-r').classList.remove('bad');rate=rr;st.rate=rr}
+  const o={r:rate};
+  for(const f of F){const res=readField(f);if(res.err){errs[f]=res.err;const old=cur();if(old&&old[f]!==undefined)o[f]=old[f]}else{delete errs[f];if(res.v!==undefined)o[f]=r2(TAXED[f]&&st.mode==='n'?res.v*(1+rate/100):res.v)}}
+  if(F.some(f=>o[f]!==undefined))st.m[st.sel]=o;else delete st.m[st.sel];
+  save();render();
+}
+
+/* ---------- prikaz ---------- */
+let lt,tt;
+const announce=t=>{clearTimeout(lt);lt=setTimeout(()=>{$('live').textContent=t},800)};
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2600)}
+function render(){
+  const o=cur(),c=calc(o),k=st.sel,lab=mLabel(k);
+  $('cur').value=st.cur;
+  document.querySelectorAll('.cu').forEach(e=>e.textContent=st.cur);
+  $('m-g').setAttribute('aria-pressed',st.mode==='g');$('m-n').setAttribute('aria-pressed',st.mode==='n');
+  const sfx=st.mode==='n'?'bez PDV-a':'sa PDV-om';
+  $('l-i').textContent='Prihodi '+sfx;$('l-e').textContent='Rashodi '+sfx;
+  $('p-m').value=selM();$('p-y').value=selY();
+  const rate=c?c.r:st.rate;
+  document.querySelectorAll('#chips-r button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===rate));
+  $('h-r').textContent=errs.r||`Preračunata stopa ${F04.format(rate/(100+rate)*100)} %. Važi za ovaj mjesec i nove mjesece.`;
+  $('more-s').textContent=c&&(c.x||c.c)?'popunjeno: '+[c.x?'prihodi bez PDV-a':'',c.c?'troškovi bez PDV-a':''].filter(Boolean).join(', '):(rate!==17?'stopa '+F04.format(rate)+' %':'izvoz, troškovi bez PDV-a, stopa');
+  // pomoćni red ispod polja
+  for(const f of ['i','e']){
+    const h=$('h-'+f);
+    if(errs[f]){h.textContent=errs[f];continue}
+    if(!c||!o[f]){h.textContent=f==='i'?'Upišite ukupan iznos svih izdatih faktura za mjesec.':'Upišite ukupan iznos ulaznih faktura za mjesec.';continue}
+    const s=f==='i'?c.I:c.E;
+    h.innerHTML=st.mode==='n'?`Sa PDV-om <b>${money(s.g)}</b> · PDV <b>${money(s.t)}</b>`:`Osnovica <b>${money(s.b)}</b> · PDV <b>${money(s.t)}</b>`;
+  }
+  for(const f of ['x','c'])if(errs[f])$('h-'+f).textContent=errs[f];else $('h-'+f).textContent=f==='x'?'Ulazi u zaradu, ne u izlazni PDV.':'I troškovi čiji se PDV ne može odbiti. Ulaze u zaradu, ne u ulazni PDV.';
+  // period
+  const has=!!o;
+  $('per-x').innerHTML=`<span><i class="dot${has?' on':''}"></i>${has?'Podaci za '+lab+' su sačuvani':'Za '+lab+' još nema podataka'}</span>`+(has||selY()<TY||(selY()===TY&&selM()<=TM)?`<span>Prijava i uplata do ${deadline(k)}</span>`:'');
+  $('clear').disabled=!has;
+  $('saved').textContent=storeOk?'Podaci se pamte za izabrani mjesec, samo u ovom pregledniku.':'Preglednik ne dozvoljava čuvanje, pa se podaci gube kad zatvorite stranicu.';
+  // rezultat
+  const neg=c&&c.pay<0;
+  $('r-label').textContent=(neg?'Višak ulaznog PDV-a':'PDV za uplatu')+', '+lab;
+  $('mb-l').textContent=neg?'Višak PDV-a, '+MS[selM()]+' '+selY():'Za uplatu, '+MS[selM()]+' '+selY();
+  $('lg-pl').textContent=neg?'Višak (prenos ili povrat)':'Za uplatu';
+  $('s-k-t').textContent=`PDV na 100 ${st.cur} prihoda`;$('s-l-t').textContent=`Ostaje od 100 ${st.cur} naplate`;
+  const D=$('donut');
+  if(!c){
+    $('r-big').textContent='—';$('mb-v').textContent='—';
+    $('r-note').textContent='Upišite prihode i rashode za ovaj mjesec.';
+    ['lg-o','lg-u','lg-p','s-in','s-ex','s-pr','s-mg','s-k','s-l'].forEach(id=>$(id).textContent='—');
+    D.classList.add('none');D.style.setProperty('--a','0%');
+    ['copy','print'].forEach(id=>$(id).disabled=true);
+  }else{
+    $('r-big').textContent=money(Math.abs(c.pay));$('mb-v').textContent=money(Math.abs(c.pay));
+    $('r-note').textContent=neg?'Ulazni PDV je veći od izlaznog, pa nema uplate. Višak se prenosi u naredni period ili tražite povrat.':c.pay===0?'Izlazni i ulazni PDV su jednaki, pa nema uplate.':`Prijava i uplata do ${deadline(k)}`;
+    $('lg-o').textContent=money(c.I.t);$('lg-u').textContent=money(c.E.t);$('lg-p').textContent=money(Math.abs(c.pay));
+    const tot=c.I.t;
+    if(tot<=0&&c.E.t<=0){D.classList.add('none')}else{D.classList.remove('none');D.style.setProperty('--a',(neg?0:c.pay/tot*100)+'%')}
+    D.setAttribute('aria-label',neg?'Ulazni PDV je veći od izlaznog':`Od izlaznog PDV-a ${tot>0?F1.format(c.E.t/tot*100):0} % pokriva ulazni PDV, a ${tot>0?F1.format(c.pay/tot*100):0} % se uplaćuje`);
+    $('s-in').textContent=money(c.inN);$('s-ex').textContent=money(c.exN);$('s-pr').textContent=smoney(c.pr);
+    $('s-mg').textContent=c.mg===null?'—':pct(c.mg);
+    $('s-k').textContent=c.k===null?'—':smoney(c.k);
+    $('s-l').textContent=c.left===null?'—':smoney(c.left);
+    ['copy','print'].forEach(id=>$(id).disabled=false);
+    announce(`${neg?'Višak ulaznog PDV-a':'PDV za uplatu'} za ${lab}: ${money(Math.abs(c.pay))}`);
+  }
+  $('csv').disabled=!Object.keys(st.m).length;$('bk').disabled=!Object.keys(st.m).length;$('wipe').disabled=!Object.keys(st.m).length;
+  document.querySelectorAll('.ysel').forEach(s=>s.value=st.view);
+  renderMonths();renderYear();bar();howRate();
+}
+
+function yearRows(y){return MN.map((_,i)=>{const k=ym(y,i);return{k,i,c:calc(st.m[k])}})}
+function renderMonths(){
+  const y=st.view,rows=yearRows(y),data=rows.filter(r=>r.c);
+  $('mo-h').textContent='PDV po mjesecima, '+y+'.';
+  const mx=Math.max(1,...data.map(r=>Math.max(r.c.I.t,r.c.E.t)));
+  $('months').innerHTML=rows.map(({k,i,c})=>{
+    const isCur=k===st.sel?' cur':'';
+    if(!c)return`<li class="nd${isCur}" data-k="${k}"><span>${MS[i]}</span><span class="t"><i style="width:0"></i><i style="width:0"></i></span><b>—</b></li>`;
+    return`<li class="${isCur.trim()}" data-k="${k}" tabindex="0" role="button" aria-label="${MN[i]} ${y}: izlazni ${money(c.I.t)}, ulazni ${money(c.E.t)}, ${c.pay<0?'višak '+money(-c.pay):'za uplatu '+money(c.pay)}. Otvori mjesec"><span>${MS[i]}</span><span class="t"><i style="width:${c.I.t/mx*100}%"></i><i style="width:${c.E.t/mx*100}%"></i></span><b class="${c.pay<0?'neg':''}">${smoney(c.pay)}</b></li>`;
+  }).join('');
+  if(!data.length){$('tbl-w').hidden=true;return}
+  $('tbl-w').hidden=false;
+  const S=sum(data.map(r=>r.c));
+  const td=(x,n)=>`<td${n&&x<0?' class="neg"':''}>${n?smoney(x):money(x)}</td>`;
+  $('tbl').innerHTML=`<caption class="sr">Obračun PDV-a po mjesecima za ${y}.</caption><thead><tr><th scope="col">Mjesec</th><th scope="col">Prihodi s PDV</th><th scope="col">Rashodi s PDV</th><th scope="col">Izlazni PDV</th><th scope="col">Ulazni PDV</th><th scope="col">Za uplatu</th><th scope="col">Zarada</th><th scope="col">Marža</th></tr></thead><tbody>`+
+    data.map(({k,i,c})=>`<tr data-k="${k}"><td>${MN[i]}</td>${td(c.I.g)}${td(c.E.g)}${td(c.I.t)}${td(c.E.t)}${td(c.pay,1)}${td(c.pr,1)}<td>${c.mg===null?'—':pct(c.mg)}</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Ukupno</td>${td(S.ig)}${td(S.eg)}${td(S.it)}${td(S.et)}${td(S.pay,1)}${td(S.pr,1)}<td>${S.inN>0?pct(S.pr/S.inN*100):'—'}</td></tr></tfoot>`;
+}
+function sum(cs){
+  const S={ig:0,eg:0,it:0,et:0,ib:0,eb:0,x:0,c:0,pay:0,inN:0,exN:0,pr:0,coll:0,n:cs.length};
+  for(const c of cs){S.ig+=c.I.g;S.eg+=c.E.g;S.it+=c.I.t;S.et+=c.E.t;S.ib+=c.I.b;S.eb+=c.E.b;S.x+=c.x;S.c+=c.c;S.pay+=c.pay;S.inN+=c.inN;S.exN+=c.exN;S.pr+=c.pr;S.coll+=c.coll}
+  for(const k in S)if(k!=='n')S[k]=r2(S[k]);
+  return S;
+}
+function chg(a,b){if(!(b>0))return'';const d=(a-b)/b*100;return` <span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${F1.format(Math.abs(d))} %</span>`}
+function renderYear(){
+  const y=st.view,rows=yearRows(y).filter(r=>r.c),el=$('yr');
+  $('yr-h').textContent='Ukupno za '+y+'.';
+  if(!rows.length){$('yr-p').textContent='Zbir svih mjeseci s podacima';el.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><p>Za ${y}. još nema podataka. Upišite iznose za neki mjesec i ovdje će se pojaviti zbir.</p></div>`;return}
+  const S=sum(rows.map(r=>r.c));
+  const pv=yearRows(y-1).filter(r=>r.c),P=pv.length?sum(pv.map(r=>r.c)):null;
+  const pays=rows.filter(r=>r.c.pay>0),top=pays.length?pays.reduce((a,b)=>b.c.pay>a.c.pay?b:a):null;
+  const bestP=rows.reduce((a,b)=>b.c.pr>a.c.pr?b:a);
+  const avg=r2(S.pay/S.n);
+  $('yr-p').textContent=`Zbir ${S.n} ${S.n%10>=1&&S.n%10<=4&&(S.n%100<11||S.n%100>14)?'mjeseca':'mjeseci'} s podacima`+(P?`, s promjenom u odnosu na ${y-1}.`:'');
+  const card=(t,v,s,hi)=>`<div class="st${hi?' hi':''}"><span>${t}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  el.innerHTML=`<div class="grid">`+
+    card(S.pay<0?'Višak ulaznog PDV-a':'PDV za uplatu ukupno',money(Math.abs(S.pay))+(P?chg(S.pay,P.pay):''),'izlazni − ulazni, svi mjeseci',1)+
+    card('Prosjek mjesečno',smoney(avg),'PDV za uplatu po mjesecu')+
+    card('Izlazni PDV',money(S.it),'iz prihoda')+
+    card('Ulazni PDV',money(S.et),'iz rashoda, odbijen')+
+    card('Prihodi bez PDV-a',money(S.inN)+(P?chg(S.inN,P.inN):''),S.x?`od toga oslobođeni ${money(S.x)}`:'prihodi sa PDV-om '+money(S.ig))+
+    card('Rashodi bez PDV-a',money(S.exN)+(P?chg(S.exN,P.exN):''),S.c?`od toga bez PDV-a ${money(S.c)}`:'rashodi sa PDV-om '+money(S.eg))+
+    card('Zarada prije poreza',smoney(S.pr)+(P?chg(S.pr,P.pr):''),S.inN>0?'marža '+pct(S.pr/S.inN*100):'')+
+    card('Najveća uplata PDV-a',top?money(top.c.pay):'—',top?MN[top.i]:'nijedan mjesec nema uplatu')+
+    card('Najbolji mjesec po zaradi',smoney(bestP.c.pr),MN[bestP.i])+
+    card(`Ostaje od 100 ${st.cur} naplate`,S.coll>0?smoney(S.pr/S.coll*100):'—','zarada u odnosu na naplaćeno sa PDV-om')+
+  `</div>`;
+}
+function bar(){
+  const mb=$('mbar'),r=$('result').getBoundingClientRect();
+  const vis=r.top<innerHeight&&r.bottom>0;
+  mb.classList.toggle('off',vis||!cur());
+}
+
+/* ---------- izvoz ---------- */
+function download(name,text,type){
+  const b=new Blob([text],{type}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+const n2=x=>F2.format(r2(x)).replace(/\./g,'');
+function csv(){
+  const ks=Object.keys(st.m).sort();if(!ks.length)return;
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const head=['Mjesec','Stopa %','Prihodi s PDV','Osnovica prihoda','Izlazni PDV','Prihodi bez PDV','Rashodi s PDV','Osnovica rashoda','Ulazni PDV','Troškovi bez PDV','PDV za uplatu','Zarada','Marža %'];
+  const lines=[head.map(q).join(';')];
+  for(const k of ks){const c=calc(st.m[k]);lines.push([q(mLabel(k)),n2(c.r),n2(c.I.g),n2(c.I.b),n2(c.I.t),n2(c.x),n2(c.E.g),n2(c.E.b),n2(c.E.t),n2(c.c),n2(c.pay),n2(c.pr),c.mg===null?'':n2(c.mg)].join(';'))}
+  download('pdv-obracun.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
+  toast('Fajl pdv-obracun.csv je preuzet');
+}
+function summary(){
+  const c=calc(cur());if(!c)return'';
+  const L=[`Obračun PDV-a za ${mLabel(st.sel)} (stopa ${F04.format(c.r)} %)`,
+    `Prihodi sa PDV-om: ${money(c.I.g)} (osnovica ${money(c.I.b)}, PDV ${money(c.I.t)})`];
+  if(c.x)L.push(`Prihodi bez PDV-a: ${money(c.x)}`);
+  L.push(`Rashodi sa PDV-om: ${money(c.E.g)} (osnovica ${money(c.E.b)}, PDV ${money(c.E.t)})`);
+  if(c.c)L.push(`Troškovi bez PDV-a: ${money(c.c)}`);
+  L.push(c.pay<0?`Višak ulaznog PDV-a: ${money(-c.pay)}`:`PDV za uplatu: ${money(c.pay)} (rok ${deadline(st.sel)})`);
+  L.push(`Zarada prije poreza: ${smoney(c.pr)}`+(c.mg===null?'':`, marža ${pct(c.mg)}`));
+  return L.join('\n');
+}
+async function copy(){
+  const t=summary();if(!t)return;
+  try{await navigator.clipboard.writeText(t);toast('Obračun je kopiran')}
+  catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'Obračun je kopiran':'Kopiranje nije uspjelo')}
+}
+function backup(){
+  if(!Object.keys(st.m).length)return;
+  const d=new Date(),name=`pdv-kalkulator-kopija-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+  download(name,JSON.stringify({app:'pdv-kalkulator',v:1,saved:d.toISOString(),data:st},null,1),'application/json');
+  toast('Kopija podataka je preuzeta');
+}
+function restore(file){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    let s;try{const j=JSON.parse(fr.result);s=j&&j.data?j.data:j}catch(e){toast('Fajl nije ispravna kopija podataka');return}
+    const c=cleanState(s),n=Object.keys(c.m).length;
+    if(!n){toast('U fajlu nema mjeseci s podacima');return}
+    const have=Object.keys(st.m).length;
+    if(have&&!confirm(`Kopija ima ${n} mj. s podacima. Mjeseci iz kopije zamijeniće iste mjesece ovdje, a ostali ostaju. Nastaviti?`))return;
+    Object.assign(st.m,c.m);st.cur=c.cur;st.mode=c.mode;st.rate=c.rate;
+    const last=Object.keys(c.m).sort().pop();st.view=+last.slice(0,4);
+    fillPeriod();save();setSel(last);toast(`Učitano ${n} mj. iz kopije`);
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- događaji ---------- */
+$('chips-r').innerHTML=[17,0].map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v} %</button>`).join('');
+for(const f of F){const el=$('f-'+f);el.addEventListener('input',onInput);el.addEventListener('blur',()=>{if(!errs[f]){const o=cur();el.value=shown(f,o)}})}
+$('f-r').addEventListener('input',onInput);
+$('f-r').addEventListener('blur',()=>{if(!errs.r)$('f-r').value=F04.format(cur()?cur().r:st.rate)});
+$('chips-r').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('f-r').value=b.dataset.v;onInput();loadFields()});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.mode=b.dataset.m;save();loadFields();render()}));
+$('cur').addEventListener('change',e=>{st.cur=CURS[e.target.value]?e.target.value:'KM';save();render()});
+$('p-m').addEventListener('change',()=>setSel(ym(+$('p-y').value,+$('p-m').value)));
+$('p-y').addEventListener('change',()=>setSel(ym(+$('p-y').value,+$('p-m').value)));
+$('prev').addEventListener('click',()=>shift(-1));$('next').addEventListener('click',()=>shift(1));
+$('clear').addEventListener('click',()=>{const o=cur();if(!o)return;const lab=mLabel(st.sel);if(!confirm(`Obrisati sve iznose za ${lab}?`))return;delete st.m[st.sel];for(const k in errs)delete errs[k];save();loadFields();render();toast(`Podaci za ${lab} su obrisani`)});
+$('wipe').addEventListener('click',()=>{const n=Object.keys(st.m).length;if(!n)return;if(!confirm(`Obrisati podatke za svih ${n} mj.? Ovo se ne može vratiti, osim iz sačuvane kopije.`))return;st.m={};for(const k in errs)delete errs[k];save();fillPeriod();loadFields();render();toast('Svi podaci su obrisani')});
+document.querySelectorAll('.ysel').forEach(s=>s.addEventListener('change',()=>{st.view=+s.value;save();render()}));
+const openK=k=>{if(!k||!st.m[k])return;setSel(k);$('form').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+$('months').addEventListener('click',e=>{const li=e.target.closest('li');if(li)openK(li.dataset.k)});
+$('months').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const li=e.target.closest('li');if(li){e.preventDefault();openK(li.dataset.k)}}});
+$('tbl').addEventListener('click',e=>{const tr=e.target.closest('tbody tr');if(tr)openK(tr.dataset.k)});
+$('copy').addEventListener('click',copy);$('csv').addEventListener('click',csv);$('print').addEventListener('click',()=>print());
+$('bk').addEventListener('click',backup);$('rs').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''});
+$('mbar').addEventListener('click',()=>$('result').scrollIntoView({behavior:'smooth',block:'start'}));
+addEventListener('scroll',bar,{passive:true});addEventListener('resize',bar);
+// kartice
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function selTab(t,focus){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus()}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>selTab(t));t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();selTab(tabs[(i+d+tabs.length)%tabs.length],true)}})});
+// tema
+const TH=['auto','light','dark'],THN={auto:'Auto',light:'Svijetla',dark:'Tamna'},THA={auto:'automatska',light:'svijetla',dark:'tamna'};
+let theme='auto';try{const t=localStorage.getItem(TKEY);if(TH.includes(t))theme=t}catch(e){}
+function applyTheme(){if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;$('theme-t').textContent=THN[theme];$('theme').setAttribute('aria-label',`Tema: ${THA[theme]}. Promijeni temu`)}
+$('theme').addEventListener('click',()=>{theme=TH[(TH.indexOf(theme)+1)%3];try{localStorage.setItem(TKEY,theme)}catch(e){}applyTheme()});
+// promjene iz druge kartice preglednika
+addEventListener('storage',e=>{if(e.key===KEY){load();fillPeriod();loadFields();render()}});
+// stopa u objašnjenju
+function howRate(){const r=st.rate;document.querySelectorAll('.rt').forEach(e=>e.textContent=F04.format(r));document.querySelectorAll('.rt1').forEach(e=>e.textContent=F04.format(1+r/100));document.querySelectorAll('.rt2').forEach(e=>e.textContent=F04.format(100+r));$('pre').textContent=F04.format(r/(100+r)*100)}
+load();applyTheme();fillPeriod();loadFields();render();
+}
+</script>
+</body>
+</html>
