@@ -1,20 +1,21 @@
 # PDV kalkulator
 
-Besplatan kalkulator PDV-a koji radi direktno u pregledniku. Upišete prihode i rashode sa PDV-om za mjesec i odmah vidite izlazni i ulazni PDV, koliko trebate uplatiti, zaradu i maržu. Svaki mjesec se pamti, pa dobijate i pregled cijele godine.
+Besplatan kalkulator PDV-a koji radi direktno u pregledniku. Za svaki mjesec upišete listu prihoda i listu rashoda, stavku po stavku, i odmah vidite izlazni i ulazni PDV, koliko trebate uplatiti, zaradu i maržu. Svaki mjesec se pamti, pa dobijate i pregled cijele godine.
 
 **Probaj ga ovdje:** https://borojac.github.io/pdv-calculator/
 
 ## Mogućnosti
 
-- **Obračun po mjesecima:** za svaki poreski period upišete ukupne prihode i rashode, a kalkulator izdvaja osnovicu i PDV.
+- **Liste stavki po mjesecima:** prihodi i rashodi se unose kao stavke (opis i iznos), koje se mogu mijenjati, brisati (uz vraćanje) i zalijepiti iz Excela više redova odjednom. Za svaku stavku kalkulator izdvaja osnovicu i PDV.
 - **PDV za uplatu ili višak:** izlazni PDV minus ulazni PDV, uz rok za prijavu i uplatu (10. u narednom mjesecu).
 - **Unos sa PDV-om ili bez:** iznosi se mogu upisivati kao bruto (sa PDV-om) ili kao osnovica.
-- **Više opcija:** prihodi bez PDV-a (izvoz, oslobođeni promet), troškovi bez PDV-a (plate, doprinosi, naknade) i stopa PDV-a (podrazumijevano 17 %, po mjesecu).
+- **Stavke bez PDV-a:** prihod bez PDV-a (izvoz, oslobođeni promet) i rashod bez odbitka (plate, doprinosi, naknade) ulaze u zaradu, ali ne u PDV.
+- **Stopa PDV-a:** podrazumijevano 17 %, može se promijeniti po mjesecu.
 - **Statistika:** prihodi i rashodi bez PDV-a, zarada prije poreza, marža, PDV na 100 KM prihoda i koliko ostaje od 100 KM naplate.
 - **Pregled godine:** grafikon i tabela po mjesecima, ukupni i prosječni PDV, najveća uplata, najbolji mjesec i poređenje s prethodnom godinom.
-- **Izvoz i kopija:** CSV za Excel, štampa, kopiranje obračuna i kopija svih podataka u JSON fajl koja se može ponovo učitati.
+- **Izvoz i kopija:** CSV za Excel sa svim stavkama i zbirom po mjesecima, štampa, kopiranje obračuna i kopija svih podataka u JSON fajl koja se može ponovo učitati.
 - **Valute:** BAM (KM), EUR i RSD.
-- **Moderan izgled** sa svijetlom i tamnom temom, prilagođen telefonu.
+- **Miran izgled** u bojama papira, tamnozelene i terakote, sa svijetlom i tamnom temom, prilagođen telefonu.
 
 ## Privatnost
 
@@ -27,10 +28,10 @@ Uz stopu `s` (npr. 17 %):
 - osnovica = iznos sa PDV-om ÷ (1 + s), za 17 % to je ÷ 1,17;
 - PDV = iznos sa PDV-om × s ÷ (100 + s), za 17 % to je × 17/117 (preračunata stopa 14,5299 %);
 - PDV za uplatu = izlazni PDV − ulazni PDV;
-- zarada = prihodi bez PDV-a + oslobođeni prihodi − rashodi bez PDV-a − troškovi bez PDV-a;
+- zarada = prihodi bez PDV-a − rashodi bez PDV-a, uz stavke bez PDV-a;
 - marža = zarada ÷ prihodi bez PDV-a.
 
-PDV se zaokružuje na 2 decimale po mjesecu. Rezultati su informativni i ne zamjenjuju knjigovođu.
+PDV se zaokružuje na 2 decimale za svaku stavku, kao na fakturi, pa se stavke sabiraju. Rezultati su informativni i ne zamjenjuju knjigovođu.
 
 ## Pokretanje
 
