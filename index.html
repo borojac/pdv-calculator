@@ -584,7 +584,7 @@ function render(){
     $('r-big').textContent='—';$('mb-v').textContent='—';
     $('r-note').textContent='Upišite prihode i rashode za ovaj mjesec.';
     ['lg-o','lg-u','lg-p','s-in','s-ex','s-pr','s-mg','s-k','s-l'].forEach(id=>$(id).textContent='—');
-    D.classList.add('none');D.style.setProperty('--a','0%');
+    D.classList.add('none');D.style.setProperty('--a','0%');D.setAttribute('aria-label','Još nema podataka za grafikon');clearTimeout(lt);$('live').textContent='';
     ['copy','print'].forEach(id=>$(id).disabled=true);
   }else{
     $('r-big').textContent=money(Math.abs(c.pay));$('mb-v').textContent=money(Math.abs(c.pay));
